@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AI Interview Prep</string>
+    <string name="app_tagline">Advanced Voice-Based Mock Interviews</string>
+    <string name="nav_dashboard">Dashboard</string>
+    <string name="nav_practice">Practice</string>
+    <string name="nav_history">History</string>
+    <string name="nav_profile">Profile</string>
+    <string name="btn_sign_in">Sign In</string>
+    <string name="btn_create_account">Create Account</string>
+    <string name="btn_logout">Logout</string>
+    <string name="btn_start_interview">Start Mock Interview</string>
+    <string name="btn_speak_question">Speak Question</string>
+    <string name="btn_stop_speaking">Stop Audio</string>
+    <string name="btn_start_recording">Start Voice Answer</string>
+    <string name="btn_stop_recording">Stop Recording</string>
+    <string name="btn_submit_evaluate">Submit &amp; Evaluate</string>
+    <string name="btn_finish_interview">Finish &amp; View Report</string>
+    <string name="hint_manual_answer">Speak using the microphone button above, or type/edit your answer manually here...</string>
+</resources>

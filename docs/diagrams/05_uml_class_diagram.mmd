@@ -1,0 +1,98 @@
+classDiagram
+    class User {
+        +ObjectId _id
+        +String fullName
+        +String email
+        -String password
+        +String targetRole
+        +String experienceLevel
+        +String[] skills
+        +comparePassword(candidate) Boolean
+        +toJSON() Object
+    }
+
+    class Interview {
+        +ObjectId _id
+        +ObjectId user
+        +String jobRoleSlug
+        +String jobRoleTitle
+        +String difficulty
+        +String mode
+        +String clientPlatform
+        +String status
+        +Number overallScore
+    }
+
+    class Question {
+        +ObjectId _id
+        +ObjectId interview
+        +Number order
+        +String prompt
+        +String category
+        +String[] expectedKeyPoints
+    }
+
+    class Answer {
+        +ObjectId _id
+        +ObjectId interview
+        +ObjectId question
+        +String answerText
+        +String inputMode
+        +VoiceMetadata voiceMetadata
+        +AnswerEvaluation evaluation
+    }
+
+    class Report {
+        +ObjectId _id
+        +ObjectId interview
+        +Number overallScore
+        +String readinessLevel
+        +CategoryScores categoryScores
+        +String summary
+        +String[] strengths
+        +String[] weaknesses
+        +String[] suggestions
+    }
+
+    class AuthService {
+        +registerUser(payload) AuthData
+        +loginUser(credentials) AuthData
+        +signAccessToken(user) String
+    }
+
+    class InterviewService {
+        +startInterview(user, payload) Interview
+        +generateQuestionsForInterview(user, id, opts) QuestionsData
+        +submitAnswer(userId, id, payload) Answer
+        +evaluateSingleAnswer(userId, id, ansId, opts) EvalResult
+        +evaluateInterview(userId, id, opts) ReportResult
+        +getInterviewHistory(userId, query) HistoryPage
+    }
+
+    class LocalEvaluationService {
+        +evaluateAnswer(input) AnswerEvaluation
+        +generateInterviewReportSummary(input) ReportSummary
+    }
+
+    class AndroidInterviewRepository {
+        -ApiService api
+        -SessionManager sessionManager
+        +login(email, password) ApiResult
+        +startInterviewAndLoadQuestions(...) ApiResult
+        +submitAndEvaluateAnswer(...) ApiResult
+        +finishAndEvaluateInterview(id) ApiResult
+        +getInterviewHistory(...) ApiResult
+    }
+
+    User "1" --> "0..*" Interview
+    Interview "1" --> "1..*" Question
+    Interview "1" --> "0..*" Answer
+    Question "1" --> "0..1" Answer
+    Interview "1" --> "0..1" Report
+    AuthService ..> User
+    InterviewService ..> Interview
+    InterviewService ..> Question
+    InterviewService ..> Answer
+    InterviewService ..> Report
+    InterviewService ..> LocalEvaluationService
+    AndroidInterviewRepository ..> InterviewService : "HTTPS REST + JWT"

@@ -1,0 +1,32 @@
+flowchart LR
+    Student(("Student\n(Web / Android)"))
+
+    subgraph System["AI Interview Preparation System"]
+        UC1(["Register Account"])
+        UC2(["Login & Manage Session"])
+        UC3(["View & Update Profile"])
+        UC4(["View Dashboard & Stats"])
+        UC5(["Select Job Role & Difficulty"])
+        UC6(["Start Mock Interview"])
+        UC7(["Listen to Question via TTS"])
+        UC8(["Answer via Voice (STT) or Manual Text"])
+        UC9(["Evaluate Answer (Rule-Based)"])
+        UC10(["Generate & View Performance Report"])
+        UC11(["View & Filter Interview History"])
+        UC12(["Resume In-Progress Session"])
+        UC13(["Logout Securely"])
+    end
+
+    Student --> UC1
+    Student --> UC2
+    Student --> UC3
+    Student --> UC4
+    Student --> UC5
+    Student --> UC6
+    Student --> UC7
+    Student --> UC8
+    Student --> UC9
+    Student --> UC10
+    Student --> UC11
+    Student --> UC12
+    Student --> UC13

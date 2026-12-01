@@ -1,0 +1,85 @@
+erDiagram
+    USERS ||--o{ INTERVIEWS : "starts"
+    USERS ||--o{ QUESTIONS : "receives"
+    USERS ||--o{ ANSWERS : "submits"
+    USERS ||--o{ REPORTS : "owns"
+    INTERVIEWS ||--o{ QUESTIONS : "contains"
+    INTERVIEWS ||--o{ ANSWERS : "collects"
+    INTERVIEWS ||--o| REPORTS : "produces"
+    QUESTIONS ||--o| ANSWERS : "answered_by"
+
+    USERS {
+        ObjectId _id PK
+        String fullName
+        String email UK
+        String password
+        String role
+        String targetRole
+        String experienceLevel
+        Array skills
+        Object education
+        String preferredMode
+        Boolean isActive
+        Date lastLoginAt
+    }
+
+    INTERVIEWS {
+        ObjectId _id PK
+        ObjectId user FK
+        String jobRoleSlug
+        String jobRoleTitle
+        String interviewType
+        String difficulty
+        String mode
+        String clientPlatform
+        Number totalQuestions
+        String status
+        ObjectId report FK
+        Number overallScore
+        Date startedAt
+        Date completedAt
+    }
+
+    QUESTIONS {
+        ObjectId _id PK
+        ObjectId interview FK
+        ObjectId user FK
+        Number order
+        String prompt
+        String category
+        String difficulty
+        String topic
+        Array expectedKeyPoints
+        Number suggestedTimeLimitSec
+        String aiModel
+    }
+
+    ANSWERS {
+        ObjectId _id PK
+        ObjectId interview FK
+        ObjectId question FK
+        ObjectId user FK
+        String answerText
+        String inputMode
+        Object voiceMetadata
+        Number responseTimeSec
+        Object evaluation
+    }
+
+    REPORTS {
+        ObjectId _id PK
+        ObjectId interview FK
+        ObjectId user FK
+        Number overallScore
+        String readinessLevel
+        Object categoryScores
+        Object voiceSummary
+        String summary
+        Array strengths
+        Array weaknesses
+        Array suggestions
+        Array questionBreakdown
+        Number questionsTotal
+        Number questionsAnswered
+        Date generatedAt
+    }

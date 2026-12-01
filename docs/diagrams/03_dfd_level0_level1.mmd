@@ -1,0 +1,38 @@
+%% Level 1 Data Flow Diagram (DFD)
+flowchart TB
+    Student["Student (Web / Android)"]
+
+    P1(("1.0\nAuthentication &\nProfile Mgmt"))
+    P2(("2.0\nRole & Session\nInitialization"))
+    P3(("3.0\nQuestion Loading &\nVoice Delivery"))
+    P4(("4.0\nAnswer Capture &\nRule-Based Eval"))
+    P5(("5.0\nReport Synthesis &\nHistory Retrieval"))
+
+    D1[("D1: users")]
+    D2[("D2: interviews")]
+    D3[("D3: questions")]
+    D4[("D4: answers")]
+    D5[("D5: reports")]
+
+    Student -->|"Register / Login / Profile"| P1
+    P1 <-->|"Hash Check / Profile Read-Write"| D1
+    P1 -->|"Signed JWT + Profile"| Student
+
+    Student -->|"Role, Difficulty, Mode + JWT"| P2
+    P2 -->|"Create Interview Session"| D2
+    P2 -->|"Interview ID"| P3
+
+    P3 -->|"Save Predefined Questions"| D3
+    P3 -->|"Question Prompts (Text + TTS)"| Student
+
+    Student -->|"Spoken Transcript / Manual Answer\n+ Speech Metrics"| P4
+    D3 -->|"Expected Key Points & Keywords"| P4
+    P4 -->|"Save Answer + Scores/Feedback"| D4
+    P4 -->|"Instant Score, Strengths,\nMissing Keywords & Sample Answer"| Student
+
+    Student -->|"Finish Interview / Open History"| P5
+    D2 <--> P5
+    D3 --> P5
+    D4 --> P5
+    P5 <-->|"Save & Fetch Reports"| D5
+    P5 -->|"Final Report & Paginated History"| Student

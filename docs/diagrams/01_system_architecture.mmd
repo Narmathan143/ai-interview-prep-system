@@ -1,0 +1,23 @@
+flowchart TB
+    subgraph Clients["Client Layer (Multi-Platform)"]
+        WEB["Web Application\nHTML5 / CSS3 / ES6 JS\nWeb Speech API (TTS + STT)\nManual Fallback"]
+        AND["Android Application\nKotlin / XML / Material 3 / MVVM\nAndroid TextToSpeech + SpeechRecognizer\nEncryptedSharedPreferences + Retrofit"]
+    end
+
+    subgraph Backend["Shared Application Server (Node.js + Express.js)"]
+        MW["Middleware Pipeline\nHelmet • CORS • Morgan • Rate Limit\nexpress-validator • JWT requireAuth • Error Handler"]
+        CTRL["REST Controllers & Routes\n/api/health • /api/auth • /api/users\n/api/job-roles • /api/interviews\n/api/reports • /api/voice"]
+        SVC["Service Layer\nauth.service • interview.service\nlocalEvaluation.service • questionBank"]
+        AI["Optional Future AI Layer (Env-Gated)\nopenaiClient • aiQuestion • aiEvaluation\nspeechToText • textToSpeech"]
+    end
+
+    subgraph Data["Persistence Layer (MongoDB / Atlas via Mongoose)"]
+        DB[("MongoDB Database\nusers • interviews • questions\nanswers • reports")]
+    end
+
+    WEB -->|"HTTPS / JSON + Bearer JWT\nX-Client-Platform: web"| MW
+    AND -->|"HTTP(S) / JSON + Bearer JWT\n10.0.2.2:5000 (Emulator)\nX-Client-Platform: android"| MW
+    MW --> CTRL
+    CTRL --> SVC
+    SVC -.->|"Optional when engine='openai'\n& OPENAI_API_KEY configured"| AI
+    SVC -->|"Mongoose ODM\nIndexed Queries"| DB

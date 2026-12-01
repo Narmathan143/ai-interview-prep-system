@@ -1,0 +1,43 @@
+sequenceDiagram
+    actor Student
+    participant Client as Web / Android Client
+    participant API as Express Backend (/api)
+    participant Eval as LocalEvaluationService
+    participant DB as MongoDB
+
+    Student->>Client: Enter Email & Password
+    Client->>API: POST /api/auth/login (X-Client-Platform)
+    API->>DB: Find User by email (+password)
+    DB-->>API: User document (bcrypt hash)
+    API-->>Client: 200 OK { token (JWT), user }
+
+    Student->>Client: Select Role, Difficulty & Mode
+    Client->>API: POST /api/interviews/start (Bearer JWT)
+    API->>DB: Insert Interview (status: in_progress)
+    DB-->>API: Interview document
+    API-->>Client: 201 Created { interview }
+
+    Client->>API: POST /api/interviews/:id/questions/generate (engine: local)
+    API->>DB: Insert predefined Question documents
+    DB-->>API: Saved Questions
+    API-->>Client: 201 Created { questions }
+
+    Client->>Student: Read Q1 aloud (Browser TTS / Android TextToSpeech)
+    Student->>Client: Speak answer (SpeechRecognition / SpeechRecognizer) or type manually
+    Client->>API: POST /api/interviews/:id/answers (answerText + voiceMetadata)
+    API->>DB: Upsert Answer document
+    DB-->>API: Saved Answer
+    API-->>Client: 201 Created { answer }
+
+    Client->>API: POST /api/interviews/:id/answers/:ansId/evaluate (engine: local)
+    API->>Eval: evaluateAnswer(question, expectedKeyPoints, answerText, voiceMetadata)
+    Eval-->>API: Scores, strengths, weaknesses, missingKeywords, suggestions, improvedAnswer
+    API->>DB: Save Answer.evaluation
+    API-->>Client: 200 OK { answer, evaluation }
+
+    Student->>Client: Tap "Finish & Generate Report"
+    Client->>API: POST /api/interviews/:id/evaluate (engine: local)
+    API->>Eval: generateInterviewReportSummary(...)
+    API->>DB: Upsert Report & update Interview (status: completed, overallScore)
+    API-->>Client: 200 OK { interview, report, answers }
+    Client->>Student: Display Performance Report (also accessible on the other platform)

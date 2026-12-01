@@ -1,0 +1,705 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Practice realistic voice-based technical and HR mock interviews online with instant scoring, missing-keyword feedback, and cross-platform Web and Android progress tracking."
+    />
+    <meta name="theme-color" content="#4f46e5" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%234f46e5'/%3E%3Cpath fill='%23fff' d='M12 6a2.5 2.5 0 0 0-2.5 2.5v3a2.5 2.5 0 0 0 5 0v-3A2.5 2.5 0 0 0 12 6zm4.5 5.5h-1.2a3.3 3.3 0 0 1-6.6 0H7.5a4.5 4.5 0 0 0 3.9 4.46V18h1.2v-2.04a4.5 4.5 0 0 0 3.9-4.46z'/%3E%3C/svg%3E"
+    />
+    <title>AI Interview Preparation System — Voice-Based Mock Interviews</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <!-- Global Toast Notification Container -->
+    <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+    <!-- System Status Banner (shown if backend/DB is degraded or unreachable) -->
+    <div id="system-banner" class="system-banner hidden" role="status">
+      <div class="container system-banner-inner">
+        <span id="system-banner-text"></span>
+        <button id="system-banner-retry" type="button" class="btn btn-xs btn-outline-light">Retry Check</button>
+      </div>
+    </div>
+
+    <!-- ==================== AUTH VIEW ==================== -->
+    <main id="auth-view" class="auth-shell">
+      <section class="auth-hero">
+        <div class="brand-badge">
+          <span class="brand-dot"></span>
+          <span>AI Interview Preparation System</span>
+        </div>
+        <h1>Practice realistic voice-based technical &amp; HR interviews.</h1>
+        <p class="hero-subtitle">
+          Built for students, graduates, and job seekers worldwide with role-based questions,
+          browser Text-to-Speech, Speech Recognition, instant rule-based feedback, and full
+          progress tracking across Web and Android.
+        </p>
+
+        <div class="feature-grid">
+          <div class="feature-item">
+            <h3>Role &amp; Difficulty Tracks</h3>
+            <p>Full-Stack, Backend, Frontend, Android Kotlin, Java, Python, Data, QA &amp; HR.</p>
+          </div>
+          <div class="feature-item">
+            <h3>Browser Voice + Fallback</h3>
+            <p>Listen to questions with TTS, speak with mic recognition, or type anytime.</p>
+          </div>
+          <div class="feature-item">
+            <h3>Instant Scoring &amp; Reports</h3>
+            <p>Detailed Technical, Relevance, Clarity &amp; Problem-Solving breakdown saved to MongoDB.</p>
+          </div>
+        </div>
+
+        <div class="backend-pill-row">
+          <span id="auth-health-pill" class="status-pill status-neutral">Checking backend...</span>
+          <span id="auth-voice-pill" class="status-pill status-neutral">Checking browser voice...</span>
+        </div>
+      </section>
+
+      <section class="auth-card-wrapper">
+        <div class="card auth-card">
+          <div class="auth-tabs" role="tablist">
+            <button id="tab-login" type="button" class="auth-tab active" role="tab" aria-selected="true">
+              Sign In
+            </button>
+            <button id="tab-register" type="button" class="auth-tab" role="tab" aria-selected="false">
+              Create Account
+            </button>
+          </div>
+
+          <div id="auth-error" class="alert alert-error hidden" role="alert"></div>
+
+          <!-- Login Form -->
+          <form id="login-form" class="auth-form" novalidate>
+            <div class="form-group">
+              <label for="login-email">Email Address</label>
+              <input
+                id="login-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="student@example.com"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="login-password">Password</label>
+              <input
+                id="login-password"
+                name="password"
+                type="password"
+                autocomplete="current-password"
+                placeholder="Enter your password"
+                required
+              />
+            </div>
+
+            <button id="login-submit-btn" type="submit" class="btn btn-primary btn-block">
+              Sign In to Dashboard
+            </button>
+          </form>
+
+          <!-- Register Form -->
+          <form id="register-form" class="auth-form hidden" novalidate>
+            <div class="form-group">
+              <label for="register-name">Full Name</label>
+              <input
+                id="register-name"
+                name="fullName"
+                type="text"
+                autocomplete="name"
+                placeholder="e.g., Priya Sharma"
+                minlength="2"
+                maxlength="100"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="register-email">Email Address</label>
+              <input
+                id="register-email"
+                name="email"
+                type="email"
+                autocomplete="email"
+                placeholder="student@example.com"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="register-password">Password</label>
+              <input
+                id="register-password"
+                name="password"
+                type="password"
+                autocomplete="new-password"
+                placeholder="Min 8 chars, include letters & numbers"
+                minlength="8"
+                required
+              />
+              <small class="field-hint">At least 8 characters with both letters and numbers.</small>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="register-role">Target Role</label>
+                <select id="register-role" name="targetRole">
+                  <option value="full-stack-developer">Full-Stack Developer</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="register-level">Experience Level</label>
+                <select id="register-level" name="experienceLevel">
+                  <option value="fresher" selected>Fresher / Student</option>
+                  <option value="intern">Intern</option>
+                  <option value="junior">Junior (0–2 yrs)</option>
+                  <option value="mid">Mid-Level</option>
+                  <option value="senior">Senior</option>
+                </select>
+              </div>
+            </div>
+
+            <button id="register-submit-btn" type="submit" class="btn btn-primary btn-block">
+              Create Student Account
+            </button>
+          </form>
+        </div>
+      </section>
+    </main>
+
+    <!-- ==================== AUTHENTICATED APP SHELL ==================== -->
+    <div id="app-shell" class="app-shell hidden">
+      <header class="topbar">
+        <div class="container topbar-inner">
+          <div class="topbar-left">
+            <button id="mobile-nav-toggle" type="button" class="icon-btn mobile-only" aria-label="Toggle menu">
+              ☰
+            </button>
+            <a href="#dashboard" id="brand-home-link" class="topbar-brand">
+              <span class="brand-dot"></span>
+              <span>AI Interview Prep</span>
+            </a>
+          </div>
+
+          <nav id="main-nav" class="main-nav" aria-label="Primary Navigation">
+            <button type="button" class="nav-link active" data-view="dashboard">Dashboard</button>
+            <button type="button" class="nav-link" data-view="setup">New Interview</button>
+            <button type="button" class="nav-link" data-view="history">History</button>
+            <button type="button" class="nav-link" data-view="profile">Profile</button>
+          </nav>
+
+          <div class="topbar-right">
+            <span id="nav-user-name" class="nav-user-name"></span>
+            <button id="logout-btn" type="button" class="btn btn-sm btn-outline">Logout</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="container main-content">
+        <!-- ===== VIEW: DASHBOARD ===== -->
+        <section id="view-dashboard" class="app-view">
+          <div class="page-header">
+            <div>
+              <h1 id="dashboard-greeting">Welcome back!</h1>
+              <p id="dashboard-subtitle" class="muted">
+                Track your placement readiness and start your next voice-enabled mock interview.
+              </p>
+            </div>
+            <button id="dash-start-btn" type="button" class="btn btn-primary">
+              + Start Mock Interview
+            </button>
+          </div>
+
+          <div class="stats-grid">
+            <article class="card stat-card">
+              <span class="stat-label">Total Interviews</span>
+              <strong id="stat-total-interviews" class="stat-value">0</strong>
+              <span class="stat-sub">Saved in MongoDB</span>
+            </article>
+            <article class="card stat-card">
+              <span class="stat-label">Completed Sessions</span>
+              <strong id="stat-completed-interviews" class="stat-value">0</strong>
+              <span class="stat-sub">Evaluated with reports</span>
+            </article>
+            <article class="card stat-card">
+              <span class="stat-label">Recent Avg Score</span>
+              <strong id="stat-avg-score" class="stat-value">—</strong>
+              <span class="stat-sub">Across last 5 reports</span>
+            </article>
+            <article class="card stat-card">
+              <span class="stat-label">Browser Voice Ready</span>
+              <strong id="stat-voice-status" class="stat-value stat-value-sm">Checking</strong>
+              <span id="stat-voice-detail" class="stat-sub">TTS &amp; Speech Recognition</span>
+            </article>
+          </div>
+
+          <div class="dashboard-columns">
+            <section class="card">
+              <div class="card-header">
+                <h2>Recommended Roles</h2>
+                <button id="dash-browse-roles-btn" type="button" class="btn btn-xs btn-outline">
+                  Configure All
+                </button>
+              </div>
+              <div id="dashboard-roles-list" class="quick-roles-grid"></div>
+            </section>
+
+            <section class="card">
+              <div class="card-header">
+                <h2>Recent Interview Activity</h2>
+                <button id="dash-view-history-btn" type="button" class="btn btn-xs btn-outline">
+                  View All
+                </button>
+              </div>
+              <div id="dashboard-recent-list" class="recent-list">
+                <p class="muted">No interviews completed yet. Start your first session to track progress.</p>
+              </div>
+            </section>
+          </div>
+        </section>
+
+        <!-- ===== VIEW: INTERVIEW SETUP ===== -->
+        <section id="view-setup" class="app-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Configure Mock Interview</h1>
+              <p class="muted">
+                Choose a job role, difficulty, interview format, and voice or text mode. Questions load from the predefined bank and are evaluated locally without paid APIs.
+              </p>
+            </div>
+          </div>
+
+          <div class="setup-layout">
+            <section class="card">
+              <div class="card-header">
+                <h2>1. Select Job Role</h2>
+                <div class="role-filter-controls">
+                  <input
+                    id="role-search-input"
+                    type="search"
+                    class="input-sm"
+                    placeholder="Search roles or skills..."
+                    aria-label="Search roles or skills"
+                  />
+                </div>
+              </div>
+              <div id="setup-roles-grid" class="roles-select-grid"></div>
+            </section>
+
+            <aside class="card setup-config-card">
+              <h2>2. Session Settings</h2>
+              <form id="start-interview-form">
+                <div class="selected-role-preview">
+                  <span class="label-chip">Selected Role</span>
+                  <strong id="selected-role-title">Full-Stack Software Developer</strong>
+                  <p id="selected-role-desc" class="muted small"></p>
+                </div>
+
+                <div class="form-group">
+                  <label for="setup-difficulty">Difficulty Level</label>
+                  <select id="setup-difficulty" name="difficulty">
+                    <option value="easy">Easy (Fundamentals)</option>
+                    <option value="medium" selected>Medium (Placement Standard)</option>
+                    <option value="hard">Hard (System Design &amp; Depth)</option>
+                  </select>
+                </div>
+
+                <div class="form-group">
+                  <label for="setup-type">Interview Focus</label>
+                  <select id="setup-type" name="interviewType">
+                    <option value="mixed" selected>Mixed (Technical + Behavioral)</option>
+                    <option value="technical">Technical Only</option>
+                    <option value="behavioral">Behavioral Only</option>
+                    <option value="hr">HR &amp; Placement</option>
+                  </select>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="setup-count">Questions</label>
+                    <select id="setup-count" name="totalQuestions">
+                      <option value="3">3 Questions</option>
+                      <option value="5" selected>5 Questions</option>
+                      <option value="7">7 Questions</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="setup-mode">Preferred Mode</label>
+                    <select id="setup-mode" name="mode">
+                      <option value="voice" selected>Voice + Text Fallback</option>
+                      <option value="text">Text Only</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="info-box">
+                  <strong>Evaluation Mode:</strong> Local Rule-Based Engine (Free, no OpenAI key required).
+                  All sessions, answers, and reports are persisted in MongoDB.
+                </div>
+
+                <button id="launch-interview-btn" type="submit" class="btn btn-primary btn-block">
+                  Start Interview Session
+                </button>
+              </form>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ===== VIEW: ACTIVE INTERVIEW ROOM ===== -->
+        <section id="view-interview" class="app-view hidden">
+          <div class="interview-topbar card">
+            <div class="interview-meta">
+              <span id="active-role-badge" class="badge badge-primary">Role</span>
+              <span id="active-difficulty-badge" class="badge badge-neutral">Medium</span>
+              <span id="active-progress-text" class="progress-text">Question 1 of 5</span>
+            </div>
+            <div class="interview-actions-top">
+              <span id="question-timer" class="timer-pill">00:00</span>
+              <button id="exit-interview-btn" type="button" class="btn btn-xs btn-outline">
+                Leave Room
+              </button>
+            </div>
+          </div>
+
+          <div class="progress-bar-track">
+            <div id="interview-progress-fill" class="progress-bar-fill" style="width: 0%"></div>
+          </div>
+
+          <div class="interview-grid">
+            <!-- Question + Voice + Answer Panel -->
+            <div class="interview-main">
+              <article class="card question-card">
+                <div class="question-header">
+                  <div>
+                    <span id="question-topic-badge" class="badge badge-info">Topic</span>
+                    <span id="question-category-badge" class="badge badge-neutral">Technical</span>
+                  </div>
+                  <div class="tts-controls">
+                    <button id="btn-speak-question" type="button" class="btn btn-sm btn-secondary">
+                      🔊 Speak Question
+                    </button>
+                    <button id="btn-stop-tts" type="button" class="btn btn-sm btn-outline hidden">
+                      ⏹ Stop
+                    </button>
+                  </div>
+                </div>
+
+                <h2 id="question-prompt-text" class="question-prompt">Loading question...</h2>
+
+                <div class="tts-settings-row">
+                  <label class="checkbox-label">
+                    <input id="auto-speak-toggle" type="checkbox" checked />
+                    <span>Auto-read new questions</span>
+                  </label>
+                  <div class="tts-voice-picker">
+                    <label for="tts-voice-select" class="small muted">Voice:</label>
+                    <select id="tts-voice-select" class="input-xs"></select>
+                    <select id="tts-rate-select" class="input-xs" aria-label="Speech rate">
+                      <option value="0.85">0.85x</option>
+                      <option value="1" selected>1.0x</option>
+                      <option value="1.15">1.15x</option>
+                    </select>
+                  </div>
+                </div>
+              </article>
+
+              <article class="card answer-card">
+                <div class="answer-header">
+                  <h3>Your Answer</h3>
+                  <div class="voice-rec-controls">
+                    <button id="btn-toggle-mic" type="button" class="btn btn-sm btn-accent">
+                      🎙 Start Voice Answer
+                    </button>
+                    <span id="mic-status-badge" class="status-pill status-neutral">Mic idle</span>
+                  </div>
+                </div>
+
+                <div id="stt-fallback-notice" class="alert alert-info hidden"></div>
+                <div id="interim-transcript" class="interim-box hidden"></div>
+
+                <div class="form-group">
+                  <label for="answer-textarea" class="sr-only">Type or edit your answer</label>
+                  <textarea
+                    id="answer-textarea"
+                    rows="6"
+                    placeholder="Speak using the microphone button above, or type/edit your answer directly here..."
+                  ></textarea>
+                </div>
+
+                <div class="answer-metrics-bar">
+                  <span id="metric-words">0 words</span>
+                  <span id="metric-fillers">0 filler words</span>
+                  <span id="metric-wpm">WPM: —</span>
+                  <span id="metric-mode">Mode: Manual / Voice</span>
+                </div>
+
+                <div class="answer-footer">
+                  <button id="btn-clear-answer" type="button" class="btn btn-sm btn-outline">
+                    Clear
+                  </button>
+                  <div class="answer-footer-right">
+                    <button id="btn-prev-question" type="button" class="btn btn-sm btn-outline">
+                      ← Previous
+                    </button>
+                    <button id="btn-submit-answer" type="button" class="btn btn-primary">
+                      Submit &amp; Evaluate Answer
+                    </button>
+                    <button id="btn-next-question" type="button" class="btn btn-sm btn-secondary">
+                      Next →
+                    </button>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Live Per-Question Evaluation Card -->
+              <article id="instant-eval-card" class="card eval-card hidden">
+                <div class="card-header">
+                  <h3>Answer Evaluation (Local Rule-Based)</h3>
+                  <span id="eval-overall-badge" class="score-pill">0 / 100</span>
+                </div>
+
+                <div class="mini-scores-grid">
+                  <div class="mini-score">
+                    <span>Technical</span>
+                    <strong id="eval-score-tech">0</strong>
+                  </div>
+                  <div class="mini-score">
+                    <span>Relevance</span>
+                    <strong id="eval-score-rel">0</strong>
+                  </div>
+                  <div class="mini-score">
+                    <span>Clarity</span>
+                    <strong id="eval-score-clar">0</strong>
+                  </div>
+                  <div class="mini-score">
+                    <span>Problem-Solving</span>
+                    <strong id="eval-score-prob">0</strong>
+                  </div>
+                </div>
+
+                <p id="eval-feedback-text" class="eval-feedback"></p>
+
+                <div class="eval-lists-grid">
+                  <div>
+                    <h4 class="eval-list-title text-success">Strengths</h4>
+                    <ul id="eval-strengths-list" class="bullet-list"></ul>
+                  </div>
+                  <div>
+                    <h4 class="eval-list-title text-warning">Areas to Improve</h4>
+                    <ul id="eval-weaknesses-list" class="bullet-list"></ul>
+                  </div>
+                </div>
+
+                <div class="eval-suggestions-box">
+                  <h4>Missing Keywords</h4>
+                  <p id="eval-missing-keywords" class="small muted"></p>
+                  <h4>Suggestions</h4>
+                  <ul id="eval-suggestions-list" class="bullet-list"></ul>
+                </div>
+
+                <details class="model-answer-details">
+                  <summary>View Sample Improved Answer</summary>
+                  <p id="eval-improved-answer" class="model-answer-text"></p>
+                </details>
+              </article>
+            </div>
+
+            <!-- Question Navigator Sidebar -->
+            <aside class="card interview-sidebar">
+              <h3>Questions</h3>
+              <div id="question-nav-list" class="question-nav-list"></div>
+
+              <div class="sidebar-divider"></div>
+
+              <p id="answered-count-summary" class="small muted">0 of 5 answered</p>
+              <button id="btn-finish-interview" type="button" class="btn btn-success btn-block">
+                Finish &amp; Generate Report
+              </button>
+            </aside>
+          </div>
+        </section>
+
+        <!-- ===== VIEW: REPORT / RESULTS ===== -->
+        <section id="view-report" class="app-view hidden">
+          <div class="page-header">
+            <div>
+              <h1 id="report-title">Interview Performance Report</h1>
+              <p id="report-subtitle" class="muted"></p>
+            </div>
+            <div class="header-btn-group">
+              <button id="report-history-btn" type="button" class="btn btn-outline">
+                View History
+              </button>
+              <button id="report-new-btn" type="button" class="btn btn-primary">
+                Start Another Interview
+              </button>
+            </div>
+          </div>
+
+          <div class="report-hero-grid">
+            <article class="card report-score-card">
+              <span class="stat-label">Overall Readiness Score</span>
+              <div id="report-overall-score" class="big-score">0</div>
+              <span id="report-readiness-badge" class="badge badge-primary">Evaluating</span>
+              <p id="report-questions-ratio" class="small muted"></p>
+            </article>
+
+            <article class="card report-categories-card">
+              <h2>Skill Breakdown</h2>
+              <div id="report-category-bars" class="score-bars"></div>
+              <div id="report-voice-summary" class="voice-summary-strip hidden"></div>
+            </article>
+          </div>
+
+          <article class="card report-summary-card">
+            <h2>Executive Summary</h2>
+            <p id="report-summary-text"></p>
+
+            <div class="report-insights-grid">
+              <div class="insight-box insight-strength">
+                <h3>Key Strengths</h3>
+                <ul id="report-strengths-list" class="bullet-list"></ul>
+              </div>
+              <div class="insight-box insight-weakness">
+                <h3>Weaknesses</h3>
+                <ul id="report-weaknesses-list" class="bullet-list"></ul>
+              </div>
+              <div class="insight-box insight-suggestion">
+                <h3>Improvement Suggestions</h3>
+                <ul id="report-suggestions-list" class="bullet-list"></ul>
+              </div>
+            </div>
+          </article>
+
+          <article class="card">
+            <h2>Question-by-Question Review</h2>
+            <div id="report-breakdown-list" class="breakdown-list"></div>
+          </article>
+        </section>
+
+        <!-- ===== VIEW: INTERVIEW HISTORY ===== -->
+        <section id="view-history" class="app-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Interview History</h1>
+              <p class="muted">Review your previous mock interviews and open detailed performance reports.</p>
+            </div>
+            <div class="history-filters">
+              <select id="history-status-filter" class="input-sm" aria-label="Filter by status">
+                <option value="">All Statuses</option>
+                <option value="completed">Completed</option>
+                <option value="in_progress">In Progress</option>
+              </select>
+              <button id="history-refresh-btn" type="button" class="btn btn-sm btn-outline">
+                Refresh
+              </button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div id="history-list" class="history-list">
+              <p class="muted">Loading interview history...</p>
+            </div>
+            <div id="history-pagination" class="pagination-bar hidden">
+              <button id="history-prev-btn" type="button" class="btn btn-sm btn-outline">← Previous</button>
+              <span id="history-page-info" class="small muted">Page 1 of 1</span>
+              <button id="history-next-btn" type="button" class="btn btn-sm btn-outline">Next →</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===== VIEW: PROFILE ===== -->
+        <section id="view-profile" class="app-view hidden">
+          <div class="page-header">
+            <div>
+              <h1>Student Profile</h1>
+              <p class="muted">Keep your target role, skills, and education updated across Web and Android.</p>
+            </div>
+          </div>
+
+          <div class="card profile-card">
+            <form id="profile-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-name">Full Name</label>
+                  <input id="profile-name" name="fullName" type="text" required minlength="2" maxlength="100" />
+                </div>
+                <div class="form-group">
+                  <label for="profile-email">Email Address (Read-only)</label>
+                  <input id="profile-email" type="email" disabled />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-target-role">Target Job Role</label>
+                  <select id="profile-target-role" name="targetRole"></select>
+                </div>
+                <div class="form-group">
+                  <label for="profile-experience">Experience Level</label>
+                  <select id="profile-experience" name="experienceLevel">
+                    <option value="fresher">Fresher / MCA Student</option>
+                    <option value="intern">Intern</option>
+                    <option value="junior">Junior</option>
+                    <option value="mid">Mid-Level</option>
+                    <option value="senior">Senior</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-degree">Degree</label>
+                  <input id="profile-degree" name="degree" type="text" placeholder="e.g., Master of Computer Applications (MCA)" />
+                </div>
+                <div class="form-group">
+                  <label for="profile-institution">College / University</label>
+                  <input id="profile-institution" name="institution" type="text" placeholder="e.g., Anna University" />
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="profile-grad-year">Graduation Year</label>
+                  <input id="profile-grad-year" name="graduationYear" type="number" min="1980" max="2100" placeholder="2026" />
+                </div>
+                <div class="form-group">
+                  <label for="profile-mode">Preferred Interview Mode</label>
+                  <select id="profile-mode" name="preferredMode">
+                    <option value="voice">Voice-Based</option>
+                    <option value="text">Text-Based</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="profile-skills">Technical Skills (comma-separated)</label>
+                <input id="profile-skills" name="skills" type="text" placeholder="JavaScript, Node.js, MongoDB, Kotlin, SQL" />
+              </div>
+
+              <div class="form-group">
+                <label for="profile-bio">Short Bio</label>
+                <textarea id="profile-bio" name="bio" rows="3" maxlength="500" placeholder="Briefly describe your strengths and placement goals..."></textarea>
+              </div>
+
+              <button id="profile-save-btn" type="submit" class="btn btn-primary">
+                Save Profile Changes
+              </button>
+            </form>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

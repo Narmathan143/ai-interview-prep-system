@@ -1,0 +1,28 @@
+flowchart TD
+    Start([Start App / Open Web URL]) --> CheckToken{Valid JWT\nSession?}
+    CheckToken -->|No| Auth[Register or Login\nPOST /api/auth/*]
+    Auth --> AuthOK{Auth\nSucceeded?}
+    AuthOK -->|No| ShowAuthErr[Display Validation / Error Message] --> Auth
+    AuthOK -->|Yes| Dashboard[Load Student Dashboard\nStats & Recent History]
+    CheckToken -->|Yes| Dashboard
+
+    Dashboard --> Setup[Select Job Role, Difficulty,\nQuestion Count & Mode]
+    Setup --> CreateSession[Start Interview & Load\nPredefined Questions]
+    CreateSession --> ShowQ[Display Question & Start Timer]
+    ShowQ --> AutoTTS{TTS Available &\nAuto-Read On?}
+    AutoTTS -->|Yes| SpeakQ[Read Question Aloud] --> VoiceCheck
+    AutoTTS -->|No| VoiceCheck
+
+    VoiceCheck{Voice Mode &\nSpeech Recognition\nAvailable?}
+    VoiceCheck -->|Yes| MicPerm{Mic Permission\nGranted?}
+    MicPerm -->|Yes| RecordVoice[Capture Spoken Transcript\n& Live Speech Metrics] --> EditAns
+    MicPerm -->|No| FallbackNotice[Show Manual Fallback Notice] --> EditAns
+    VoiceCheck -->|No| EditAns[Type / Edit Answer Manually]
+
+    EditAns --> SubmitAns[Submit Answer & Run\nLocal Rule-Based Evaluation]
+    SubmitAns --> ShowEval[Display Score, Strengths, Weaknesses,\nMissing Keywords & Sample Answer]
+    ShowEval --> MoreQ{More Questions\nRemaining?}
+    MoreQ -->|Yes| NextQ[Navigate to Next Question] --> ShowQ
+    MoreQ -->|No| Finish[Finish Interview & Generate Report\nPOST /api/interviews/:id/evaluate]
+    Finish --> ViewReport[Display Final Report &\nSave in Shared MongoDB History]
+    ViewReport --> End([Return to Dashboard / History])

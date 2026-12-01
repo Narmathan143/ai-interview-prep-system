@@ -1,0 +1,43 @@
+# Environment variables & secrets (keep templates only)
+.env
+.env.*
+**/.env
+**/.env.*
+!.env.example
+!**/.env.example
+
+# Private keys, certificates & signing keystores
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build & coverage artifacts
+dist/
+build/
+coverage/
+
+# Android build outputs & machine-local SDK/URL config
+android/.gradle/
+android/local.properties
+android/**/build/
+*.apk
+*.aab
+*.ap_
+*.dex
