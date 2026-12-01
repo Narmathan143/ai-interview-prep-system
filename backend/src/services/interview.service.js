@@ -3,7 +3,7 @@ const Question = require('../models/Question.model');
 const Answer = require('../models/Answer.model');
 const Report = require('../models/Report.model');
 const { getJobRoleBySlug } = require('../config/jobRoles');
-const { selectPredefinedQuestions } = require('../config/questionBank');
+const questionBankSeedService = require('./questionBankSeed.service');
 const aiQuestionService = require('./aiQuestion.service');
 const aiEvaluationService = require('./aiEvaluation.service');
 const localEvaluationService = require('./localEvaluation.service');
@@ -131,7 +131,9 @@ const generateQuestionsForInterview = async (
           skills: interview.customSkills,
           experienceLevel: user.experienceLevel || 'fresher',
         })
-      : selectPredefinedQuestions({
+      : await questionBankSeedService.selectQuestionsForUser({
+          userId: user._id,
+          interviewId: interview._id,
           jobRoleSlug: interview.jobRoleSlug,
           difficulty: interview.difficulty,
           interviewType: interview.interviewType,

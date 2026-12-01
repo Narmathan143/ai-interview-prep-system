@@ -1,5 +1,16 @@
 const { JOB_ROLES, getJobRoleBySlug } = require('../config/jobRoles');
+const { getRoleQuestionStats } = require('../config/questionBank');
 const ApiError = require('../utils/apiError');
+
+const enrichRole = (role) => {
+  const stats = getRoleQuestionStats(role.slug);
+  return {
+    ...role,
+    availableQuestionCount: stats.total,
+    supportedQuestionCounts: [10, 20, 50, 100],
+    questionCategories: stats.categories,
+  };
+};
 
 const listJobRoles = (req, res) => {
   const { category, search } = req.query;
@@ -24,7 +35,7 @@ const listJobRoles = (req, res) => {
     success: true,
     data: {
       count: roles.length,
-      jobRoles: roles,
+      jobRoles: roles.map(enrichRole),
     },
   });
 };
@@ -38,7 +49,7 @@ const getJobRole = (req, res, next) => {
   return res.status(200).json({
     success: true,
     data: {
-      jobRole: role,
+      jobRole: enrichRole(role),
     },
   });
 };

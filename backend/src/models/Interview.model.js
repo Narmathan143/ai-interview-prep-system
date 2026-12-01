@@ -44,7 +44,7 @@ const interviewSchema = new mongoose.Schema(
     totalQuestions: {
       type: Number,
       min: [1, 'Interview must have at least 1 question'],
-      max: [15, 'Interview cannot exceed 15 questions'],
+      max: [100, 'Interview cannot exceed 100 questions'],
       default: 5,
     },
     customSkills: {

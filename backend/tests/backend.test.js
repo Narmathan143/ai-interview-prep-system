@@ -21,7 +21,14 @@ const aiQuestionService = require('../src/services/aiQuestion.service');
 const aiEvaluationService = require('../src/services/aiEvaluation.service');
 const speechToTextService = require('../src/services/speechToText.service');
 const textToSpeechService = require('../src/services/textToSpeech.service');
-const { selectPredefinedQuestions } = require('../src/config/questionBank');
+const {
+  QUESTION_BANK,
+  QUESTION_BANKS_BY_ROLE,
+  getRoleQuestionStats,
+  selectPredefinedQuestions,
+} = require('../src/config/questionBank');
+const { JOB_ROLES } = require('../src/config/jobRoles');
+const { EXPECTED_CATEGORY_COUNTS } = require('../src/config/questionBanks/questionBuilder');
 const localEvaluationService = require('../src/services/localEvaluation.service');
 
 const app = createApp();
@@ -461,19 +468,44 @@ test('Web frontend HTML and static assets are served cleanly while API root pres
   assert.ok(jsRes.headers['content-type'].includes('javascript'));
 });
 
-test('Predefined question bank returns distinct role- and difficulty-matched questions', () => {
-  const result = selectPredefinedQuestions({
-    jobRoleSlug: 'full-stack-developer',
-    difficulty: 'medium',
-    interviewType: 'mixed',
-    count: 5,
-  });
+test('Predefined question bank has 100 unique questions per role with exact category and difficulty distribution', () => {
+  const globalSet = new Set();
 
-  assert.equal(result.aiModel, 'predefined-bank-v1');
-  assert.equal(result.questions.length, 5);
-  const uniquePrompts = new Set(result.questions.map((q) => q.prompt));
-  assert.equal(uniquePrompts.size, 5);
-  assert.ok(result.questions.every((q) => q.expectedKeyPoints.length >= 3));
+  for (const role of JOB_ROLES) {
+    const bank = QUESTION_BANKS_BY_ROLE[role.slug];
+    assert.ok(Array.isArray(bank), `Missing question bank for ${role.slug}`);
+    assert.equal(bank.length, 100, `Expected 100 questions for ${role.slug}, got ${bank.length}`);
+
+    const stats = getRoleQuestionStats(role.slug);
+    for (const [cat, expected] of Object.entries(EXPECTED_CATEGORY_COUNTS)) {
+      assert.equal(stats.categories[cat], expected, `${role.slug} category ${cat} mismatch`);
+    }
+    assert.ok(stats.difficulties.easy > 0 && stats.difficulties.medium > 0 && stats.difficulties.hard > 0);
+
+    for (const q of bank) {
+      const normalized = q.prompt.trim().toLowerCase();
+      assert.equal(globalSet.has(normalized), false, `Duplicate prompt detected: ${q.prompt}`);
+      globalSet.add(normalized);
+      assert.ok(q.expectedKeyPoints.length >= 3);
+      assert.ok(q.keywords.length >= 5);
+    }
+  }
+
+  assert.equal(QUESTION_BANK.length, JOB_ROLES.length * 100);
+  assert.equal(globalSet.size, JOB_ROLES.length * 100);
+
+  for (const count of [10, 20, 50, 100]) {
+    const selected = selectPredefinedQuestions({
+      jobRoleSlug: 'full-stack-developer',
+      difficulty: 'medium',
+      interviewType: 'mixed',
+      count,
+    });
+    assert.equal(selected.aiModel, 'predefined-bank-v2');
+    assert.equal(selected.questions.length, count);
+    const uniqueSelected = new Set(selected.questions.map((q) => q.prompt));
+    assert.equal(uniqueSelected.size, count);
+  }
 });
 
 test('Local rule-based evaluator scores detailed answers higher than weak answers and builds reports', () => {
@@ -484,13 +516,13 @@ test('Local rule-based evaluator scores detailed answers higher than weak answer
     count: 1,
   }).questions[0];
 
+  const strongAnswerText = `In my project, I approach this systematically because ${question.expectedKeyPoints.join('. Additionally, ')}. For example, we test edge cases, optimize performance, and enforce security trade-offs carefully.`;
   const strongEval = localEvaluationService.evaluateAnswer({
     jobRoleTitle: 'Full-Stack Software Developer',
     difficulty: 'medium',
     questionPrompt: question.prompt,
     expectedKeyPoints: question.expectedKeyPoints,
-    answerText:
-      'In my project, after verifying the user password with bcrypt, the Express backend signs a JWT token with a server secret stored in environment variables. Next, the frontend sends this Bearer token in the Authorization header on protected requests, and Express middleware verifies the signature and expiration before allowing access. Because tokens are stateless, we use HTTPS and short lifetimes to keep security strong.',
+    answerText: strongAnswerText,
     inputMode: 'voice',
     voiceMetadata: { wordsPerMinute: 130, fillerWordCount: 0 },
   });

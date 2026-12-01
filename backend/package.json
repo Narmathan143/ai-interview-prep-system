@@ -10,6 +10,7 @@
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
     "verify:db": "node scripts/verify-db.js",
+    "seed:questions": "node scripts/seed-question-bank.js",
     "test": "node --test tests/backend.test.js",
     "test:e2e": "node --test tests/e2e.integration.test.js",
     "test:all": "node --test tests/*.test.js"

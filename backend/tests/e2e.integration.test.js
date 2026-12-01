@@ -213,14 +213,14 @@ test('E2E 7: Full Web interview lifecycle (predefined questions, voice + manual 
   const questions = genRes.body.data.questions;
   assert.equal(questions.length, 3);
 
-  // 3. Submit Q1 as voice answer with speech metrics & evaluate immediately
+  // 3. Submit Q1 as voice answer addressing the randomly selected question's expected key points & evaluate immediately
+  const q1AnswerText = `In my project, I handle this step by step because ${questions[0].expectedKeyPoints.join('. Furthermore, ')}. For example, we validate inputs and handle edge cases cleanly to ensure reliability and security.`;
   const ans1Res = await request(app)
     .post(`/api/interviews/${webInterviewId}/answers`)
     .set('Authorization', `Bearer ${studentAWebToken}`)
     .send({
       questionId: questions[0].id,
-      answerText:
-        'After verifying the password with bcrypt, the Express backend signs a JWT using a secret key stored in environment variables. The frontend sends the Bearer token in the Authorization header, and middleware verifies the signature and expiration over HTTPS.',
+      answerText: q1AnswerText,
       inputMode: 'voice',
       responseTimeSec: 28,
       voiceMetadata: { durationSec: 22, wordsPerMinute: 125, fillerWordCount: 0 },
@@ -383,4 +383,51 @@ test('E2E 9: Strict Security & User-Level Data Isolation between Student A and S
 
   // Verify Mongoose connection is still healthy
   assert.equal(mongoose.connection.readyState, 1);
+});
+
+test('E2E 10: Idempotent MongoDB question_bank seeding and 10/20/50/100 random non-repeating selection', async () => {
+  const { seedQuestionBank } = require('../src/services/questionBankSeed.service');
+
+  const firstSeed = await seedQuestionBank();
+  assert.equal(firstSeed.totalInDb, 1100);
+
+  // Re-running seeder must insert 0 duplicates and keep totalInDb at 1100
+  const secondSeed = await seedQuestionBank();
+  assert.equal(secondSeed.inserted, 0);
+  assert.equal(secondSeed.totalInDb, 1100);
+
+  // Verify 10, 20, 50, and 100 question selections via real API
+  const seenInFirst10 = new Set();
+  for (const count of [10, 20, 50, 100]) {
+    const startRes = await request(app)
+      .post('/api/interviews/start')
+      .set('Authorization', `Bearer ${studentBToken}`)
+      .send({
+        jobRoleSlug: 'java-developer',
+        difficulty: 'medium',
+        interviewType: 'mixed',
+        mode: 'voice',
+        totalQuestions: count,
+      });
+    assert.equal(startRes.status, 201);
+    const id = startRes.body.data.interview.id;
+
+    const genRes = await request(app)
+      .post(`/api/interviews/${id}/questions/generate`)
+      .set('Authorization', `Bearer ${studentBToken}`)
+      .send({ count, engine: 'local' });
+    assert.equal(genRes.status, 201);
+    assert.equal(genRes.body.data.questions.length, count);
+
+    const uniquePrompts = new Set(genRes.body.data.questions.map((q) => q.prompt));
+    assert.equal(uniquePrompts.size, count);
+
+    if (count === 10) {
+      genRes.body.data.questions.forEach((q) => seenInFirst10.add(q.prompt));
+    } else if (count === 20) {
+      // Because 90 unused questions remained, the 20-question session must avoid all 10 recently used prompts
+      const overlap = genRes.body.data.questions.filter((q) => seenInFirst10.has(q.prompt));
+      assert.equal(overlap.length, 0);
+    }
+  }
 });

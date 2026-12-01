@@ -27,7 +27,17 @@ const questionSchema = new mongoose.Schema(
     },
     category: {
       type: String,
-      enum: ['technical', 'behavioral', 'hr', 'system_design', 'problem_solving', 'general'],
+      enum: [
+        'technical',
+        'programming_practical',
+        'hr',
+        'behavioral',
+        'logical_problem_solving',
+        'scenario_based',
+        'system_design',
+        'problem_solving',
+        'general',
+      ],
       default: 'technical',
     },
     difficulty: {

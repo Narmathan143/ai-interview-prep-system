@@ -64,9 +64,10 @@ class SetupFragment : Fragment() {
                 else -> "Intermediate"
             }
             val count = when (binding.chipGroupCount.checkedChipId) {
-                R.id.chipCount3 -> 3
-                R.id.chipCount7 -> 7
-                else -> 5
+                R.id.chipCount20 -> 20
+                R.id.chipCount50 -> 50
+                R.id.chipCount100 -> 100
+                else -> 10
             }
             val mode = if (binding.chipGroupMode.checkedChipId == R.id.chipModeText) "text" else "voice"
             viewModel.launchInterview(difficultyLabel, count, mode)

@@ -138,30 +138,37 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="6dp"
                     android:layout_marginBottom="12dp"
-                    app:checkedChip="@id/chipCount5"
+                    app:checkedChip="@id/chipCount10"
                     app:selectionRequired="true"
                     app:singleSelection="true">
 
                     <com.google.android.material.chip.Chip
-                        android:id="@+id/chipCount3"
+                        android:id="@+id/chipCount10"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="3 Questions" />
+                        android:text="10 Questions" />
 
                     <com.google.android.material.chip.Chip
-                        android:id="@+id/chipCount5"
+                        android:id="@+id/chipCount20"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="5 Questions" />
+                        android:text="20 Questions" />
 
                     <com.google.android.material.chip.Chip
-                        android:id="@+id/chipCount7"
+                        android:id="@+id/chipCount50"
                         style="@style/Widget.Material3.Chip.Filter"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="7 Questions" />
+                        android:text="50 Questions" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipCount100"
+                        style="@style/Widget.Material3.Chip.Filter"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="100 Questions" />
                 </com.google.android.material.chip.ChipGroup>
 
                 <TextView

@@ -8,6 +8,7 @@ const Interview = require('../src/models/Interview.model');
 const Question = require('../src/models/Question.model');
 const Answer = require('../src/models/Answer.model');
 const Report = require('../src/models/Report.model');
+const QuestionBank = require('../src/models/QuestionBank.model');
 
 const run = async () => {
   if (!env.mongodbUri) {
@@ -21,7 +22,7 @@ const run = async () => {
     const ping = await pingDatabase();
     console.log(`[Verify DB] Atlas ping OK (${ping.latencyMs}ms).`);
 
-    const models = [User, Interview, Question, Answer, Report];
+    const models = [User, Interview, Question, Answer, Report, QuestionBank];
     for (const Model of models) {
       await Model.init();
       console.log(`[Verify DB] Model "${Model.modelName}" collection "${Model.collection.name}" indexes ready.`);

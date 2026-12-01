@@ -2,6 +2,7 @@ const http = require('http');
 const createApp = require('./app');
 const { env, validateEnvForStartup } = require('./config/env');
 const { connectDatabase, disconnectDatabase } = require('./config/db');
+const { ensureQuestionBankSeeded } = require('./services/questionBankSeed.service');
 
 const startServer = async () => {
   const { warnings, errors } = validateEnvForStartup();
@@ -20,6 +21,7 @@ const startServer = async () => {
   if (env.mongodbUri) {
     try {
       await connectDatabase();
+      await ensureQuestionBankSeeded();
     } catch (error) {
       console.error('[MongoDB] Initial connection failed:', error.message);
       if (env.nodeEnv === 'production') {

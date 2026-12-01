@@ -33,8 +33,8 @@ const startInterviewValidation = [
     .withMessage('clientPlatform must be web, android, or unknown.'),
   body('totalQuestions')
     .optional()
-    .isInt({ min: 1, max: 15 })
-    .withMessage('totalQuestions must be an integer between 1 and 15.'),
+    .isInt({ min: 1, max: 100 })
+    .withMessage('totalQuestions must be an integer between 1 and 100.'),
   body('customSkills')
     .optional()
     .isArray({ max: 20 })
@@ -50,8 +50,8 @@ const generateQuestionsValidation = [
   ...interviewIdParamValidation,
   body('count')
     .optional()
-    .isInt({ min: 1, max: 15 })
-    .withMessage('count must be an integer between 1 and 15.'),
+    .isInt({ min: 1, max: 100 })
+    .withMessage('count must be an integer between 1 and 100.'),
   body('regenerate')
     .optional()
     .isBoolean()
